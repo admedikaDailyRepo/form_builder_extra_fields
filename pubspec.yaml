@@ -19,7 +19,12 @@ dependencies:
   dropdown_search: ^5.0.6
   signature: ^5.4.0
   intl: ^0.19.0
-  flutter_typeahead: ^4.7.0
+  # flutter_typeahead: ^4.7.0
+  flutter_typeahead: 
+    git:
+      url: https://github.com/admedikaDailyRepo/flutter_typeahead.git
+  # path: flutter_inappwebview
+      ref: manogi21/adding_rawscroll
   flutter_rating_bar: ^4.0.1
 
 dev_dependencies:
