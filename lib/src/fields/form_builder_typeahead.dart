@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:flutter_typeahead/flutter_typeahead.dart';
 
+// ignore: implementation_imports
+import 'package:flutter_typeahead/src/common/base/types.dart'
+    show ListBuilder, SuggestionSelectionCallback, SuggestionsCallback, SuggestionsErrorBuilder, SuggestionsItemBuilder;
+
 typedef SelectionToTextTransformer<T> = String Function(T suggestion);
 
 /// Text field that auto-completes user input from a list of items
@@ -64,16 +68,16 @@ class FormBuilderTypeAhead<T> extends FormBuilderFieldDecoration<T> {
   ///   );
   /// }
   /// ```
-  final ItemBuilder<T> itemBuilder;
+  final SuggestionsItemBuilder<T> itemBuilder;
 
   /// The decoration of the material sheet that contains the suggestions.
   ///
   /// If null, default decoration with an elevation of 4.0 is used
-  final SuggestionsBoxDecoration suggestionsBoxDecoration;
+  // final SuggestionsBoxDecoration suggestionsBoxDecoration;
 
   /// Used to control the `_SuggestionsBox`. Allows manual control to
   /// open, close, toggle, or resize the `_SuggestionsBox`.
-  final SuggestionsBoxController? suggestionsBoxController;
+  final SuggestionsController<T>? suggestionsBoxController;
 
   /// The duration to wait after the user stops typing before calling
   /// [suggestionsCallback]
@@ -123,7 +127,7 @@ class FormBuilderTypeAhead<T> extends FormBuilderFieldDecoration<T> {
   /// ```
   ///
   /// If not specified, the error is shown in [ThemeData.errorColor](https://docs.flutter.io/flutter/material/ThemeData/errorColor.html)
-  final ErrorBuilder? errorBuilder;
+  final SuggestionsErrorBuilder? errorBuilder;
 
   /// Called to display animations when [suggestionsCallback] returns suggestions
   ///
@@ -149,7 +153,7 @@ class FormBuilderTypeAhead<T> extends FormBuilderFieldDecoration<T> {
   /// To fully remove the animation, just return `suggestionsBox`
   ///
   /// If not specified, a [SizeTransition](https://docs.flutter.io/flutter/widgets/SizeTransition-class.html) is shown.
-  final AnimationTransitionBuilder? transitionBuilder;
+  // final AnimationTransitionBuilder? transitionBuilder;
 
   /// The duration that [transitionBuilder] animation takes.
   ///
@@ -168,7 +172,7 @@ class FormBuilderTypeAhead<T> extends FormBuilderFieldDecoration<T> {
   /// and the [_SuggestionsList] will grow **up**.
   ///
   /// [AxisDirection.left] and [AxisDirection.right] are not allowed.
-  final AxisDirection direction;
+  final VerticalDirection direction;
 
   /// The value at which the [transitionBuilder] animation starts.
   ///
@@ -180,7 +184,7 @@ class FormBuilderTypeAhead<T> extends FormBuilderFieldDecoration<T> {
 
   /// The configuration of the [TextField](https://docs.flutter.io/flutter/material/TextField-class.html)
   /// that the TypeAhead widget displays
-  final TextFieldConfiguration textFieldConfiguration;
+  // final TextFieldConfiguration textFieldConfiguration;
 
   /// How far below the text field should the suggestions box be
   ///
@@ -265,7 +269,7 @@ class FormBuilderTypeAhead<T> extends FormBuilderFieldDecoration<T> {
   /// the `itemBuilder` to construct each element of the list.  Specify
   /// your own `layoutArchitecture` if you want to be responsible
   /// for layinng out the widgets using some other system (like a grid).
-  final LayoutArchitecture? layoutArchitecture;
+  final ListBuilder? listBuilder;
 
   /// Used to overcome [Flutter issue 98507](https://github.com/flutter/flutter/issues/98507)
   /// Most commonly experienced when placing the [TypeAheadFormField] on a google map in Flutter Web.
@@ -326,7 +330,7 @@ class FormBuilderTypeAhead<T> extends FormBuilderFieldDecoration<T> {
     this.autoFlipDirection = false,
     this.controller,
     this.debounceDuration = const Duration(milliseconds: 300),
-    this.direction = AxisDirection.down,
+    this.direction = VerticalDirection.down,
     this.errorBuilder,
     this.getImmediateSuggestions = false,
     this.hideKeyboard = false,
@@ -342,17 +346,17 @@ class FormBuilderTypeAhead<T> extends FormBuilderFieldDecoration<T> {
     this.scrollController,
     this.selectionToTextTransformer,
     this.suggestionsBoxController,
-    this.suggestionsBoxDecoration = const SuggestionsBoxDecoration(),
+    // this.suggestionsBoxDecoration = const SuggestionsBoxDecoration(),
     this.suggestionsBoxVerticalOffset = 5.0,
-    this.textFieldConfiguration = const TextFieldConfiguration(),
-    this.transitionBuilder,
+    // this.textFieldConfiguration = const TextFieldConfiguration(),
+    // this.transitionBuilder,
     this.autoFlipListDirection = true,
     this.autoFlipMinHeight = 64.0,
     this.hideKeyboardOnDrag = false,
     this.ignoreAccessibleNavigation = false,
     this.intercepting = false,
     this.itemSeparatorBuilder,
-    this.layoutArchitecture,
+    this.listBuilder,
     this.minCharsForSuggestions = 0,
     this.onSuggestionsBoxToggle,
   })  : assert(T == String || selectionToTextTransformer != null),
@@ -362,55 +366,59 @@ class FormBuilderTypeAhead<T> extends FormBuilderFieldDecoration<T> {
             final theme = Theme.of(state.context);
 
             return TypeAheadField<T>(
-              textFieldConfiguration: textFieldConfiguration.copyWith(
-                enabled: state.enabled,
-                controller: state._typeAheadController,
-                style: state.enabled
-                    ? textFieldConfiguration.style
-                    : theme.textTheme.titleMedium!.copyWith(
-                        color: theme.disabledColor,
-                      ),
-                focusNode: state.effectiveFocusNode,
-                decoration: state.decoration,
-              ),
-              autoFlipListDirection: autoFlipListDirection,
+              // textFieldConfiguration: textFieldConfiguration.copyWith(
+              //   enabled: state.enabled,
+              //   controller: state._typeAheadController,
+              //   style: state.enabled
+              //       ? textFieldConfiguration.style
+              //       : theme.textTheme.titleMedium!.copyWith(
+              //           color: theme.disabledColor,
+              //         ),
+              //   focusNode: state.effectiveFocusNode,
+              //   decoration: state.decoration,
+              // ),
+              focusNode: state.effectiveFocusNode,
+              controller: state._typeAheadController,
+              // autoFlipListDirection: autoFlipListDirection,
               autoFlipMinHeight: autoFlipMinHeight,
               hideKeyboardOnDrag: hideKeyboardOnDrag,
-              ignoreAccessibleNavigation: ignoreAccessibleNavigation,
-              intercepting: intercepting,
+              // ignoreAccessibleNavigation: ignoreAccessibleNavigation,
+              // intercepting: intercepting,
               itemSeparatorBuilder: itemSeparatorBuilder,
-              layoutArchitecture: layoutArchitecture,
-              minCharsForSuggestions: minCharsForSuggestions,
-              onSuggestionsBoxToggle: onSuggestionsBoxToggle,
+              listBuilder: listBuilder,
+              // layoutArchitecture: layoutArchitecture,
+              // minCharsForSuggestions: minCharsForSuggestions,
+              // onSuggestionsBoxToggle: onSuggestionsBoxToggle,
               // TODO HACK to satisfy strictness
               suggestionsCallback: suggestionsCallback,
               itemBuilder: itemBuilder,
-              transitionBuilder: (context, suggestionsBox, controller) =>
-                  suggestionsBox,
-              onSuggestionSelected: (T suggestion) {
+              // transitionBuilder: (context, suggestionsBox, controller) =>
+              //     suggestionsBox,
+
+              onSelected: (T suggestion) {
                 state.didChange(suggestion);
                 onSuggestionSelected?.call(suggestion);
               },
-              getImmediateSuggestions: getImmediateSuggestions,
+              // getImmediateSuggestions: getImmediateSuggestions,
               errorBuilder: errorBuilder,
-              noItemsFoundBuilder: noItemsFoundBuilder,
+              // noItemsFoundBuilder: noItemsFoundBuilder,
               loadingBuilder: loadingBuilder,
               debounceDuration: debounceDuration,
-              suggestionsBoxDecoration: suggestionsBoxDecoration,
-              suggestionsBoxVerticalOffset: suggestionsBoxVerticalOffset,
+              // suggestionsBoxDecoration: suggestionsBoxDecoration,
+              // suggestionsBoxVerticalOffset: suggestionsBoxVerticalOffset,
               animationDuration: animationDuration,
-              animationStart: animationStart,
+              // animationStart: animationStart,
               direction: direction,
               hideOnLoading: hideOnLoading,
               hideOnEmpty: hideOnEmpty,
               hideOnError: hideOnError,
-              hideSuggestionsOnKeyboardHide: hideSuggestionsOnKeyboardHide,
-              keepSuggestionsOnLoading: keepSuggestionsOnLoading,
+              // hideSuggestionsOnKeyboardHide: hideSuggestionsOnKeyboardHide,
+              // keepSuggestionsOnLoading: keepSuggestionsOnLoading,
               autoFlipDirection: autoFlipDirection,
-              suggestionsBoxController: suggestionsBoxController,
-              keepSuggestionsOnSuggestionSelected:
-                  keepSuggestionsOnSuggestionSelected,
-              hideKeyboard: hideKeyboard,
+              suggestionsController: suggestionsBoxController,
+              // keepSuggestionsOnSuggestionSelected:
+              //     keepSuggestionsOnSuggestionSelected,
+              // hideKeyboard: hideKeyboard,
               scrollController: scrollController,
             );
           },
